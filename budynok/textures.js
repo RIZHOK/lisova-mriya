@@ -64,5 +64,5 @@ const TX={
  puff:()=>mk(128,128,(g,w)=>{for(let i=0;i<26;i++){const a=R()*TAU,r=R()*30,x=64+Math.cos(a)*r,y=64+Math.sin(a)*r,s=14+R()*20,q=g.createRadialGradient(x,y,0,x,y,s);q.addColorStop(0,'rgba(255,255,255,.16)');q.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=q;g.fillRect(0,0,w,w)}})
 };
 const cache={};
-root.TEX=k=>{if(cache[k])return cache[k];sd=7+[...k].reduce((a,c)=>a*31+c.charCodeAt(0)|0,7)%99991;if(sd<=0)sd+=100000;const c=TX[k](),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data,a=[0,0,0];let n=0;for(let i=0;i<d.length;i+=64){for(let j=0;j<3;j++)a[j]+=Math.pow(d[i+j]/255,2.2);n++}return cache[k]={canvas:c,avg:a.map(x=>Math.max(x/n,.004))}};
+root.TEX=k=>{if(cache[k])return cache[k];sd=7+[...k].reduce((a,c)=>a*31+c.charCodeAt(0)|0,7)%99991;if(sd<=0)sd+=100000;const pre=k==='site'&&root.TEX.site,c=pre?mk(2048,2048,(g,w)=>g.drawImage(pre,0,0,w,w)):TX[k](),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data,a=[0,0,0];let n=0;for(let i=0;i<d.length;i+=64){for(let j=0;j<3;j++)a[j]+=Math.pow(d[i+j]/255,2.2);n++}return cache[k]={canvas:c,avg:a.map(x=>Math.max(x/n,.004))}};
 })(window);

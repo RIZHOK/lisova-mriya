@@ -2,14 +2,22 @@
 <html lang="uk">
 <head>
 <meta charset="utf-8">
-<title>Хата в екоселі</title>
+<title>Будинок біля лісу</title>
+<link rel="preload" as="image" href="poster-m.webp" media="(max-width:899px)">
+<link rel="preload" as="image" href="poster.webp" media="(min-width:900px)">
+<link rel="preload" as="image" href="lm/site.webp">
+<link rel="preload" as="image" href="lm/strikha-0.webp">
+<link rel="preload" as="image" href="lm/strikha-1.webp">
+<link rel="preload" as="image" href="lm/strikha-2.webp">
+<link rel="preload" as="image" href="lm/strikha-3.webp">
+<link rel="preload" as="image" href="lm/strikha-4.webp">
 <meta name="description" content="3D-макет будинку відпочинку біля лісу: чотири варіанти, прогулянка домом і подвір’ям, пори року, день і ніч.">
 <meta name="robots" content="noindex">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='9' fill='%2324479c'/%3E%3Cpath d='M7 20 20 8l13 12M11 18v14h18V18M17 32v-8h6v8' fill='none' stroke='%23f2c14e' stroke-width='2.8' stroke-linejoin='round'/%3E%3C/svg%3E">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Хата в екоселі">
+<meta property="og:title" content="Будинок біля лісу">
 <meta property="og:description" content="3D-макет будинку відпочинку біля лісу: чотири варіанти, прогулянка домом і подвір’ям, пори року, день і ніч.">
-<meta property="og:image" content="http://lisova-mriya.top/budynok/og.jpg">
+<meta property="og:image" content="https://lisova-mriya.top/budynok/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -33,8 +41,10 @@ button,input{font:inherit;color:inherit}button{cursor:pointer}button:disabled{op
 <style>
 #stage{position:relative;background:var(--stage);overflow:hidden;color:#fff}
 #c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block;cursor:grab;outline-offset:-4px}
-#load{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:24px;pointer-events:none;background:#16264ed9}
-#load b{font:700 34px/1.1 Philosopher,Georgia,serif}#load p{margin:8px 0 0;font-size:17px}
+#load{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:24px;pointer-events:none}
+#poster{position:absolute;inset:0;transition:opacity .7s}#poster img{width:100%;height:100%;object-fit:cover;display:block}#load.off #poster{opacity:0}
+#bar{position:absolute;left:0;right:0;bottom:0;height:4px;overflow:hidden;background:#0005;opacity:0}#load.on #bar{opacity:1}#bar::after{content:"";position:absolute;inset:0;width:40%;background:#f0c04c;animation:bar 1.3s ease-in-out infinite alternate}@keyframes bar{from{transform:translateX(-20%)}to{transform:translateX(170%)}}
+#loadt{position:relative;margin:0;max-width:34ch;padding:12px 16px;border-radius:10px;background:#16264ef2;font-size:17px}
 #labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .lb,#tip{position:absolute;left:0;top:0;white-space:nowrap;will-change:transform;color:#141b2e;background:#fffffff0}
 .lb{display:flex;align-items:center;gap:7px;border-radius:7px;padding:5px 10px;min-height:32px;font-size:14px;font-weight:500;box-shadow:0 2px 8px #0004}.lb b{font-weight:400;color:#515c74}
@@ -62,7 +72,7 @@ button,input{font:inherit;color:inherit}button{cursor:pointer}button:disabled{op
     <button data-k="l" aria-label="Повернути ліворуч"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M13 4l-7 6 7 6" fill="none" stroke="currentColor" stroke-width="2.5"/></svg></button><button data-k="b" aria-label="Назад"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 7l6 7 6-7" fill="none" stroke="currentColor" stroke-width="2.5"/></svg></button><button data-k="r" aria-label="Повернути праворуч"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4l7 6-7 6" fill="none" stroke="currentColor" stroke-width="2.5"/></svg></button>
   </div>
   <div id="tip" hidden></div>
-  <div id="load"><div><b>Хата в екоселі</b><p id="loadt">Будую екоселище…</p></div></div>
+  <div id="load" class="on" role="status" aria-label="Макет завантажується"><picture id="poster"><source media="(max-width:899px)" srcset="poster-m.webp"><img src="poster.webp" alt=""></picture><p id="loadt" hidden></p><div id="bar"></div></div>
 </section>
 <style>
 #side{overflow-y:auto;padding:20px 18px 24px;display:flex;flex-direction:column;gap:20px}
@@ -91,7 +101,7 @@ input[type=range]{width:100%;height:32px;margin:0;accent-color:var(--on)}
 @media(min-width:560px) and (max-width:899px){.ls,#vars{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:16px}}
 </style>
 <aside id="side">
-  <header><h1>Хата в екоселі</h1><p class="mut">Будинок відпочинку біля лісу й ставка: 99 м² унизу, 35 м² на антресолі, 65 м² тераси. Дизайн вигадано.</p></header>
+  <header><h1>Будинок біля лісу</h1><p class="mut">Для відпочинку: 99 м² унизу, 35 м² на антресолі, 65 м² тераси, поруч ставок і садок. Дизайн вигадано.</p></header>
   <div class="seg" id="modes"><button data-m="orbit">Макет</button><button data-m="top">Зверху</button><button data-m="walk">Пройтися</button><button data-m="tour">Екскурсія</button></div>
   <section id="lvlset"><h2>Що видно</h2><div class="seg" id="lvl"><button data-l="2">З дахом</button><button data-l="1">Антресоль</button><button data-l="0">Перший поверх</button></div>
     <div class="f"><div class="tg" style="grid-template-columns:1fr"><button id="t-labels">Підписи</button></div></div></section>
@@ -114,8 +124,8 @@ input[type=range]{width:100%;height:32px;margin:0;accent-color:var(--on)}
 <script src="core.js?v=832ea6c9"></script>
 <script src="house.js?v=289425e9"></script>
 <script src="yard.js?v=baf9426d"></script>
-<script src="textures.js?v=355acc5e"></script>
+<script src="textures.js?v=9d6c0c87"></script>
 <script src="nature.js?v=9d3621da"></script>
-<script src="app.js?v=38069ddd"></script>
+<script src="app.js?v=0fb077e8"></script>
 </body>
 </html>

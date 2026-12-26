@@ -2,7 +2,8 @@
 {
 const $=i=>document.getElementById(i),T=window.THREE,C=window.HC,F=window.HATA,PI=Math.PI,rad=PI/180;
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches,touch=matchMedia('(pointer:coarse)').matches;
-const say=t=>{const l=$('load');l.hidden=!t;if(t)$('loadt').textContent=t};
+/* say(1): вантажимо; say(''): готово; say('текст'): помилка */
+const say=t=>{const l=$('load'),e=typeof t==='string'?t:'',p=$('poster');l.className=e?'err':t?'on':'off';$('loadt').hidden=!e;$('loadt').textContent=e;if(t==='')l.removeAttribute('aria-label');if(t===''&&p)setTimeout(()=>p.remove(),1500)};
 const NZ=10,arr=v=>Array(NZ).fill(v);
 const S={v:'strikha',mode:'orbit',lvl:2,room:0,preset:'sunset',hour:19,season:'summer',main:arr(0),acc:arr(0),fire:[0,0],tone:2700,curt:0,tv:false,labels:true,eye:1.6};
 let V=null;
@@ -71,8 +72,8 @@ function boot(){
 
  /* ---------- складання варіанта ---------- */
  const cache={};
- async function loadVariant(id){if(cache[id])return cache[id];await new Promise(r=>setTimeout(r,30));const b=F.build(id),M=window.LM[id],W=b.W,h=b.H;
-  const L=await Promise.all([0,1,2,3,4].map(c=>loadT(`lm/${id}-${c}.webp`)).concat(loadT(`lm/${id}-z.png`,1)));
+ async function loadVariant(id){if(cache[id])return cache[id];const gnd=TEX.site?0:new Promise(r=>{/* готова текстура ділянки: малювати її на місці задовго */const i=new Image();i.onload=()=>{TEX.site=i;r()};i.onerror=r;i.src='lm/site.webp'});await new Promise(r=>setTimeout(r,30));const b=F.build(id),M=window.LM[id],W=b.W,h=b.H;
+  await gnd;const L=await Promise.all([0,1,2,3,4].map(c=>loadT(`lm/${id}-${c}.webp`)).concat(loadT(`lm/${id}-z.png`,1)));
   if(M.w!==W||M.h!==h)console.warn('atlas size differs',id,M.w,M.h,W,h);
   const rt=new T.WebGLRenderTarget(W,h,{type:T.HalfFloatType,depthBuffer:false,minFilter:T.LinearFilter,magFilter:T.LinearFilter});rt.texture.channel=1;
   const root=new T.Group(),mats={},em={},dyn={},o={id,v:b.v,bare:!!b.v.bare,root,rt,L,M,b,em,dyn,mirrors:b.mirrors,doors:b.doors,curt:b.curt,hot:b.hot,sits:b.sits,rooms:b.v.rooms.map(r=>({...r})),static:[],mats,ghosts:[]};
@@ -182,7 +183,7 @@ function boot(){
  const ROUT=[[8,(x,z)=>C.DECK.some(r=>C.inR(x,z,r))],[9,(x,z)=>Math.hypot(x-C.TUB[0],z-C.TUB[1])<2],[10,(x,z)=>Math.hypot(x-C.FIRE[0],z-C.FIRE[1])<3.6],[11,(x,z)=>C.pondD(x,z)<1.5],[12,(x,z)=>x>17&&z>-3&&z<18],[13,(x,z)=>z<-6]];
  function where(){if(!V)return;if(!inWalk()){$('where').textContent='';return}let r=null;const ins=F.inside(W.x,1,W.z);if(V.bare&&ins)r=roomOf(W.L?3:4);else if(ins){const q=W.L?3:F.mkZone(V.v)(W.x,1,W.z);r=roomOf(q)}else{const q=ROUT.slice().reverse().find(q=>q[1](W.x,W.z));r=q&&roomOf(q[0]==8&&Math.hypot(W.x-C.TUB[0],W.z-C.TUB[1])<2?9:q[0])}
   const t=r?r.name+(r.a?`, ${r.a} м²`:''):'Подвір’я';if($('where').textContent!==t)$('where').textContent=t;const n=r?r.n:0;if(S.room!==n){S.room=n;ui()}const z=zone();if(z!==envZ&&!envAt){envAt=.25;live=Math.max(live,.5);shBox(ins?14:25);R.shadowMap.needsUpdate=true}}
- async function setVariant(id){if(S.busy)return;S.busy=1;S.v=id;ui();if(!cache[id])say(V?'Перебудовую дім…':'Будую екоселище…');let o;try{o=await loadVariant(id)}catch(e){console.error(e);S.busy=0;say('Не вдалося завантажити варіант. Перевірте інтернет і спробуйте ще раз.');return}
+ async function setVariant(id){if(S.busy)return;S.busy=1;S.v=id;ui();if(!cache[id])say(1);let o;try{o=await loadVariant(id)}catch(e){console.error(e);S.busy=0;say('Не вдалося завантажити варіант. Перевірте інтернет і спробуйте ще раз.');return}
   if(V){scene.remove(V.root);V.rooms.forEach(r=>r.e.style.display='none')}V=o;scene.add(V.root);S.busy=0;calm();NA.setLM(V);V.doors.forEach(d=>{pd(d)});
   $('rooms').innerHTML='';V.rooms.forEach(r=>{const li=document.createElement('li'),b=document.createElement('button'),s=document.createElement('span'),a=document.createElement('b');b.dataset.r=r.n;s.textContent=r.name;a.textContent=r.a?r.a+' м²':'';b.append(s,a);li.append(b);(r.o?$('outs'):$('rooms')).append(li)});const os=$('outs');while(os.children.length>V.rooms.filter(r=>r.o).length)os.firstChild.remove();if(S.room&&!roomOf(S.room))S.room=0;
   if(inWalk()){W.sit=null;const r=S.room&&roomOf(S.room);if(W.L&&!okL(V,1,W.x,W.z,.1))land(roomOf(3).from,roomOf(3).to,1);[W.x,W.z]=hitR(V.rL[W.L],W.x,W.z);W.y=C.floorY(W.x,W.z,W.L);if(S.mode==='tour')startTour()}else frameView();curtains();V.curt.forEach(c=>{c.s=c.to;crt(c)});lights();if(!S.first){S.first=1;for(const k of['sky','skyO','sun','sunO','tint'])cur[k].copy(tgt[k]);cur.m=tgt.m.slice();cur.n=tgt.n.slice();cur.f=tgt.f.slice();cur.sunI=tgt.sunI;applyLight(5);applyLight(5)}applyLight(.5);applyLight(.5);apply();say('')}
