@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<title>Квартира 3С2 у 3D</title>
+<meta name="description" content="Макет трикімнатної квартири 79,20 м²: шість варіантів дизайну, прогулянка кімнатами, різне світло.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='9' fill='%231b4a44'/%3E%3Cpath d='M9 9h22v22H9zM9 21h12M21 9v7M21 21v10' fill='none' stroke='%23ffb27a' stroke-width='2.8' stroke-linejoin='round'/%3E%3C/svg%3E">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Квартира 3С2 у 3D">
+<meta property="og:description" content="Макет трикімнатної квартири 79,20 м²: шість варіантів дизайну, прогулянка кімнатами, різне світло.">
+<meta property="og:image" content="http://lisova-mriya.top/kvartyra/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--stage:#1b4a44;--bg:light-dark(#fff,#0f2623);--ink:light-dark(#14211f,#eef5f3);--mut:light-dark(#52625f,#a3b8b3);--line:light-dark(#dbe3e1,#24453f);--on:light-dark(#1b4a44,#bfe3d8);--onink:light-dark(#fff,#0f2623);--acc:light-dark(#b9480a,#ff9a5c);--soft:light-dark(#eef4f2,#17352f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Golos Text",Arial,sans-serif;overflow:hidden}
+button,select,input{font:inherit;color:inherit}button{cursor:pointer}button:disabled{opacity:.45;cursor:default}[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+#app{height:100%;display:grid;grid-template-columns:minmax(0,1fr) 340px}
+@media(max-width:899px){#app{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,60fr) minmax(0,40fr)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+<style>
+#stage{position:relative;background:var(--stage);overflow:hidden;color:#fff}
+#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block;cursor:grab;outline-offset:-4px}
+#load{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:24px;font-size:17px;pointer-events:none;text-shadow:0 1px 6px #000a}
+#labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.lb,.dm,#tip{position:absolute;left:0;top:0;white-space:nowrap;will-change:transform;color:#14211f;background:#fffffff2}
+.lb{display:flex;align-items:center;gap:7px;border-radius:99px;padding:4px 12px 4px 4px;min-height:34px;font-size:14px;box-shadow:0 2px 8px #0004}
+.lb i{font-style:normal;font-weight:700;width:26px;height:26px;border-radius:50%;border:1.5px solid #14211f;display:grid;place-items:center}
+.lb.on{background:#b9480a;color:#fff}.lb.on i{border-color:#fff}
+.dm{font-size:13px;font-weight:500;line-height:1;padding:3px 5px;border-radius:3px}
+#tip{font-size:14px;padding:5px 10px;border-radius:6px;pointer-events:none}
+#compass{position:absolute;right:14px;top:14px;width:52px;height:52px;pointer-events:none}
+#where{position:absolute;left:14px;top:14px;max-width:calc(100% - 90px);background:#0d2a26d9;padding:8px 14px;border-radius:8px;font-size:15px}#where:empty{display:none}
+#acts{position:absolute;left:14px;bottom:14px;right:190px;display:flex;flex-wrap:wrap;gap:8px}
+#acts button,#pad button{border:0;background:#0d2a26d9;color:#fff;border-radius:10px;min-height:44px}
+#acts button{padding:0 14px;font-size:15px}#acts [aria-pressed=true]{background:#ffe2b0;color:#2a1c08}
+#pad{position:absolute;right:14px;bottom:14px;display:grid;grid-template-columns:repeat(3,48px);gap:6px}
+#pad button{height:48px;touch-action:none;display:grid;place-items:center;user-select:none;-webkit-user-select:none}#pad button:active{background:#b9480a}
+@media(max-width:1100px){.lb span{display:none}}
+@media(max-width:560px){.lb{min-height:30px;font-size:13px;padding-right:9px;gap:5px}.lb i{width:22px;height:22px;font-size:13px}#acts{left:8px;right:172px;bottom:8px;gap:6px}#acts button{padding:0 10px;font-size:14px;min-height:44px}#pad{right:8px;bottom:8px}}
+</style>
+<section id="stage" aria-label="3D-макет квартири">
+  <canvas id="c" tabindex="0" aria-label="3D-макет. Перетягуйте, щоб обертати або озиратися; стрілки — рух."></canvas>
+  <div id="labels" aria-hidden="true"></div>
+  <svg id="compass" viewBox="-26 -26 52 52" role="img" aria-label="Напрямок на північ"><circle r="25" fill="#0d2a26" fill-opacity=".85"/><g id="needle"><path d="M0-8 6 18 0 13Z" fill="#fff"/><path d="M0-8-6 18 0 13Z" fill="#ff9a5c"/><text y="-11" text-anchor="middle" font-size="11" font-weight="700" fill="#fff" id="nt">Пн</text></g></svg>
+  <div id="where" aria-live="polite"></div>
+  <div id="acts" hidden><button id="a-main">Світло</button><button id="a-acc">Підсвітка</button><button id="a-curt">Штори</button><button id="a-tour">Екскурсія</button></div>
+  <div id="pad" hidden>
+    <span></span><button data-k="f" aria-label="Вперед"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 13l6-7 6 7" fill="none" stroke="currentColor" stroke-width="2.5"/></svg></button><span></span>
+    <button data-k="l" aria-label="Повернути ліворуч"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M13 4l-7 6 7 6" fill="none" stroke="currentColor" stroke-width="2.5"/></svg></button><button data-k="b" aria-label="Назад"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 7l6 7 6-7" fill="none" stroke="currentColor" stroke-width="2.5"/></svg></button><button data-k="r" aria-label="Повернути праворуч"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4l7 6-7 6" fill="none" stroke="currentColor" stroke-width="2.5"/></svg></button>
+  </div>
+  <div id="tip" hidden></div>
+  <div id="load">Завантажую 3D-макет…</div>
+</section>
+<style>
+#side{overflow-y:auto;padding:20px 18px 24px;display:flex;flex-direction:column;gap:20px}
+#side>*{flex:none}#side p{margin:0}.mut{color:var(--mut);font-size:14px}
+h1{font-size:32px;line-height:1.05;margin:0 0 6px;font-weight:700;letter-spacing:-.01em}
+h2{font-size:17px;line-height:1.2;margin:0 0 8px;font-weight:700}
+.seg{display:flex;border:1.5px solid var(--on);border-radius:10px;overflow:hidden}
+.seg button{flex:1 1 auto;border:0;background:none;min-height:44px;font-weight:500;font-size:15px;padding:0 6px}
+.seg button+button{border-left:1.5px solid var(--on)}.seg [aria-pressed=true]{background:var(--on);color:var(--onink)}
+#vars{display:grid;gap:6px}
+#vars button{border:1.5px solid var(--line);border-radius:10px;background:none;text-align:left;padding:8px 12px;display:grid;gap:1px}
+#vars b{font-size:16px}#vars span{font-size:14px;line-height:1.3;color:var(--mut)}
+#vars [aria-pressed=true]{background:var(--on);border-color:var(--on);color:var(--onink)}#vars [aria-pressed=true] span{color:inherit;opacity:.85}
+.tg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.tg.t3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.tg button{min-height:44px;border:1.5px solid var(--line);border-radius:10px;background:none;font-size:15px;line-height:1.15;padding:4px 6px}
+.tg [aria-pressed=true]{border-color:var(--on);background:var(--soft);font-weight:500}#pre [aria-pressed=true]{background:var(--on);color:var(--onink)}
+.f{display:grid;gap:4px;margin-top:10px}.f>div{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:15px}.f output{font-weight:700;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:32px;margin:0;accent-color:var(--on)}
+select{min-height:44px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);padding:0 8px;font-size:16px}
+.f .seg button{font-size:14px}
+#rooms{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+#rooms button{width:100%;min-height:44px;border:0;border-bottom:1px solid var(--line);background:none;display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;padding:4px 6px}
+#rooms i{font-style:normal;font-weight:700;font-size:14px;width:26px;height:26px;border:1.5px solid currentColor;border-radius:50%;display:grid;place-items:center}#rooms b{font-weight:500;font-variant-numeric:tabular-nums}
+#rooms button:hover{background:var(--soft)}#rooms [aria-pressed=true]{color:var(--acc);font-weight:700}
+@media(max-width:899px){#side{padding:14px 16px 20px;gap:16px}h1{font-size:26px;margin:0 0 2px}#modes{position:sticky;top:-14px;background:var(--bg);z-index:1}}
+@media(min-width:560px) and (max-width:899px){#rooms,#vars{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:16px}}
+</style>
+<aside id="side">
+  <header><h1>Квартира 3С2</h1><p class="mut">79,20 м², ЖК «Варшавський», будинок №10.9</p></header>
+  <div class="seg" id="modes"><button data-m="orbit">Макет</button><button data-m="top">Зверху</button><button data-m="walk">Пройтися</button><button data-m="tour">Екскурсія</button></div>
+  <section><h2>Варіант</h2><div id="vars"></div></section>
+  <section><h2>Світло</h2>
+    <div class="tg t3" id="pre"><button data-p="day">День</button><button data-p="sunset">Захід</button><button data-p="evening">Вечір</button><button data-p="cozy">Затишок</button><button data-p="night">Ніч</button></div>
+    <div class="f"><div class="tg" style="display:grid"><button id="t-main">Основне світло</button><button id="t-acc">Підсвітка</button></div></div>
+    <div class="f"><div><span>Лампи</span></div><div class="seg" id="tone" style="gap:0"><button data-t="2700">Теплі</button><button data-t="3500">М’які</button><button data-t="4500">Нейтральні</button></div></div>
+    <div class="f"><div><span>Штори</span></div><div class="seg" id="curt" style="gap:0"><button data-c="0">Відкриті</button><button data-c="1">Тюль</button><button data-c="2">Закриті</button></div></div>
+    <div class="f"><div><label for="hour">Час доби</label><output id="houro"></output></div><input type="range" id="hour" min="5" max="23" step="0.25" value="13.5">
+      <div><label for="season">Пора року</label><select id="season"><option value="spring">21 березня</option><option value="summer">21 червня</option><option value="winter">21 грудня</option></select></div><p class="mut" id="sunt"></p></div>
+  </section>
+  <section><h2>Кімнати</h2><ul id="rooms"></ul></section>
+  <section id="walkset" hidden><h2>Погляд</h2><div class="seg" id="eye"><button data-e="1.6">Дорослий, 1,6 м</button><button data-e="1.05">Дитина, 1,05 м</button></div></section>
+  <section id="mapset"><h2>Макет</h2><div class="tg"><button id="t-labels">Підписи</button><button id="t-dims">Розміри, мм</button></div>
+    <div class="f"><div><label for="cut">Висота стін</label><output id="cuto"></output></div><input type="range" id="cut" min="0.2" max="2.68" step="0.02" value="1.6"></div></section>
+  <p class="mut">Планування, вікна й стояки взято з плану забудовника. Меблі, матеріали та світильники перенесено з дизайн-проєкту іншої квартири й підігнано під ці розміри. Стеля 2,68 м за даними ЛУН; висота вікон і дверей приблизна. Перенесення перегородок треба погодити із забудовником.</p>
+</aside>
+</div>
+<script src="../lib/three-0.160.1.min.js"></script>
+<script src="lm/meta.js?v=21e665e5"></script>
+<script src="scene.js?v=2c1ddf44"></script>
+<script src="textures.js?v=a84e0aff"></script>
+<script src="app.js?v=3aff053f"></script>
+</body>
+</html>

@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<title>Хата в екоселі</title>
+<meta name="description" content="3D-макет будинку відпочинку біля лісу: чотири варіанти, прогулянка домом і подвір’ям, пори року, день і ніч.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='9' fill='%2324479c'/%3E%3Cpath d='M7 20 20 8l13 12M11 18v14h18V18M17 32v-8h6v8' fill='none' stroke='%23f2c14e' stroke-width='2.8' stroke-linejoin='round'/%3E%3C/svg%3E">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Хата в екоселі">
+<meta property="og:description" content="3D-макет будинку відпочинку біля лісу: чотири варіанти, прогулянка домом і подвір’ям, пори року, день і ніч.">
+<meta property="og:image" content="http://lisova-mriya.top/budynok/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;700&family=Philosopher:wght@700&display=swap">
+<style>
+:root{color-scheme:light dark;--stage:#9fb9c6;--bg:light-dark(#fff,#0f1a33);--ink:light-dark(#141b2e,#eef2fb);--mut:light-dark(#515c74,#a9b6d2);--line:light-dark(#d7ddea,#27365c);--on:light-dark(#24489b,#f0c04a);--onink:light-dark(#fff,#1a1608);--acc:light-dark(#a5421c,#ffb067);--soft:light-dark(#eaf0fc,#1b2a50)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Commissioner,Arial,sans-serif;overflow:hidden}
+button,input{font:inherit;color:inherit}button{cursor:pointer}button:disabled{opacity:.45;cursor:default}[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+#app{height:100%;display:grid;grid-template-columns:minmax(0,1fr) 340px}
+@media(max-width:899px){#app{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,60fr) minmax(0,40fr)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+<style>
+#stage{position:relative;background:var(--stage);overflow:hidden;color:#fff}
+#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block;cursor:grab;outline-offset:-4px}
+#load{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:24px;pointer-events:none;background:#16264ed9}
+#load b{font:700 34px/1.1 Philosopher,Georgia,serif}#load p{margin:8px 0 0;font-size:17px}
+#labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.lb,#tip{position:absolute;left:0;top:0;white-space:nowrap;will-change:transform;color:#141b2e;background:#fffffff0}
+.lb{display:flex;align-items:center;gap:7px;border-radius:7px;padding:5px 10px;min-height:32px;font-size:14px;font-weight:500;box-shadow:0 2px 8px #0004}.lb b{font-weight:400;color:#515c74}
+.lb.on{background:#24489b;color:#fff}.lb.on b{color:#dbe5ff}
+#tip{font-size:14px;padding:5px 10px;border-radius:6px;pointer-events:none}
+#compass{position:absolute;right:14px;top:14px;width:52px;height:52px;pointer-events:none}
+#where,#hint{position:absolute;left:14px;top:14px;max-width:calc(100% - 90px);background:#101c3cd9;padding:8px 14px;border-radius:8px;font-size:15px}#where:empty{display:none}
+#acts{position:absolute;left:14px;bottom:14px;right:190px;display:flex;flex-wrap:wrap;gap:8px}
+#acts button,#pad button{border:0;background:#101c3cd9;color:#fff;border-radius:9px;min-height:44px}
+#acts button{padding:0 14px;font-size:15px}#acts [aria-pressed=true]{background:#ffdf9a;color:#2a1c08}#a-up{background:#fff!important;color:#141b2e!important;font-weight:500}
+#pad{position:absolute;right:14px;bottom:14px;display:grid;grid-template-columns:repeat(3,48px);gap:6px}
+#pad button{height:48px;touch-action:none;display:grid;place-items:center;user-select:none;-webkit-user-select:none}#pad button:active{background:#24489b}
+@media(max-width:1000px){.lb:not(.out) b{display:none}}
+@media(max-width:560px){.lb{min-height:28px;font-size:13px;padding:3px 8px}.lb.out b{display:none}#acts{left:8px;right:172px;bottom:8px;gap:6px}#acts button{padding:0 10px;font-size:14px}#pad{right:8px;bottom:8px}#hint{font-size:14px}}
+</style>
+<section id="stage" aria-label="3D-макет будинку">
+  <canvas id="c" tabindex="0" aria-label="3D-макет. Перетягуйте, щоб обертати або озиратися; стрілки — рух."></canvas>
+  <div id="labels" aria-hidden="true"></div>
+  <svg id="compass" viewBox="-26 -26 52 52" role="img" aria-label="Напрямок на північ"><circle r="25" fill="#101c3c" fill-opacity=".85"/><g id="needle"><path d="M0-8 6 18 0 13Z" fill="#fff"/><path d="M0-8-6 18 0 13Z" fill="#f0c04a"/><text y="-11" text-anchor="middle" font-size="11" font-weight="700" fill="#fff" id="nt">Пн</text></g></svg>
+  <div id="where" aria-live="polite"></div>
+  <div id="hint" hidden></div>
+  <div id="acts" hidden><button id="a-up" hidden>Встати</button><button id="a-main">Світло</button><button id="a-acc">Підсвітка</button><button id="a-fire">Вогонь</button><button id="a-curt">Штори</button><button id="a-tour">Екскурсія</button></div>
+  <div id="pad" hidden>
+    <span></span><button data-k="f" aria-label="Вперед"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 13l6-7 6 7" fill="none" stroke="currentColor" stroke-width="2.5"/></svg></button><span></span>
+    <button data-k="l" aria-label="Повернути ліворуч"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M13 4l-7 6 7 6" fill="none" stroke="currentColor" stroke-width="2.5"/></svg></button><button data-k="b" aria-label="Назад"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 7l6 7 6-7" fill="none" stroke="currentColor" stroke-width="2.5"/></svg></button><button data-k="r" aria-label="Повернути праворуч"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4l7 6-7 6" fill="none" stroke="currentColor" stroke-width="2.5"/></svg></button>
+  </div>
+  <div id="tip" hidden></div>
+  <div id="load"><div><b>Хата в екоселі</b><p id="loadt">Будую екоселище…</p></div></div>
+</section>
+<style>
+#side{overflow-y:auto;padding:20px 18px 24px;display:flex;flex-direction:column;gap:20px}
+#side>*{flex:none}#side p{margin:0}.mut{color:var(--mut);font-size:14px}
+h1{font:700 36px/1.05 Philosopher,Georgia,serif;margin:0 0 6px}
+h2{font-size:17px;line-height:1.2;margin:0 0 8px;font-weight:700}
+.seg{display:flex;border:1.5px solid var(--on);border-radius:9px;overflow:hidden}
+.seg button{flex:1 1 auto;border:0;background:none;min-height:44px;font-weight:500;font-size:15px;padding:0 6px}
+.seg button+button{border-left:1.5px solid var(--on)}.seg [aria-pressed=true]{background:var(--on);color:var(--onink)}
+#vars{display:grid;gap:6px}
+#vars button{border:1.5px solid var(--line);border-radius:9px;background:none;text-align:left;padding:8px 12px;display:grid;gap:1px}
+#vars b{font-size:16px}#vars span{font-size:14px;line-height:1.3;color:var(--mut)}
+#vars [aria-pressed=true]{background:var(--on);border-color:var(--on);color:var(--onink)}#vars [aria-pressed=true] span{color:inherit;opacity:.88}
+.tg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#pre{grid-template-columns:repeat(6,minmax(0,1fr))}#pre button{grid-column:span 2}#pre button:nth-child(n+4){grid-column:span 3}
+.tg button{min-height:44px;border:1.5px solid var(--line);border-radius:9px;background:none;font-size:15px;line-height:1.15;padding:4px 6px}
+.tg [aria-pressed=true]{border-color:var(--on);background:var(--soft);font-weight:500}#pre [aria-pressed=true]{background:var(--on);color:var(--onink)}
+.f{display:grid;gap:4px;margin-top:10px}.f>.r{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:15px}.f output{font-weight:700;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:32px;margin:0;accent-color:var(--on)}
+.f .seg button{font-size:14px}
+.ls{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.ls button{width:100%;min-height:44px;border:0;border-bottom:1px solid var(--line);background:none;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;padding:4px 6px}
+.ls b{font-weight:400;color:var(--mut);font-variant-numeric:tabular-nums}
+.ls button:hover{background:var(--soft)}.ls [aria-pressed=true]{color:var(--acc);font-weight:700}
+@media(max-width:899px){#side{padding:14px 16px 20px;gap:16px}h1{font-size:28px;margin:0 0 2px}#modes{position:sticky;top:-14px;background:var(--bg);z-index:1}}
+@media(min-width:560px) and (max-width:899px){.ls,#vars{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:16px}}
+</style>
+<aside id="side">
+  <header><h1>Хата в екоселі</h1><p class="mut">Будинок відпочинку біля лісу й ставка: 99 м² унизу, 35 м² на антресолі, 65 м² тераси. Дизайн вигадано.</p></header>
+  <div class="seg" id="modes"><button data-m="orbit">Макет</button><button data-m="top">Зверху</button><button data-m="walk">Пройтися</button><button data-m="tour">Екскурсія</button></div>
+  <section id="lvlset"><h2>Що видно</h2><div class="seg" id="lvl"><button data-l="2">З дахом</button><button data-l="1">Антресоль</button><button data-l="0">Перший поверх</button></div>
+    <div class="f"><div class="tg" style="grid-template-columns:1fr"><button id="t-labels">Підписи</button></div></div></section>
+  <section><h2>Варіант</h2><div id="vars"></div></section>
+  <section><h2>Пора року</h2><div class="seg" id="seas"><button data-s="spring">Весна</button><button data-s="summer">Літо</button><button data-s="autumn">Осінь</button><button data-s="winter">Зима</button></div></section>
+  <section><h2>Світло</h2>
+    <div class="tg" id="pre"><button data-p="day">День</button><button data-p="sunset">Захід</button><button data-p="evening">Вечір</button><button data-p="cozy">Затишок</button><button data-p="night">Ніч, зорі</button></div>
+    <div class="f"><div class="tg"><button id="t-main">Світло</button><button id="t-acc">Підсвітка</button><button id="t-fire">Вогонь</button><button id="t-curt">Штори</button></div></div>
+    <div class="f"><div class="r"><span>Лампи</span></div><div class="seg" id="tone"><button data-t="2700">Теплі</button><button data-t="3500">М’які</button><button data-t="4500">Нейтральні</button></div></div>
+    <div class="f"><div class="r"><label for="hour">Час доби</label><output id="houro"></output></div><input type="range" id="hour" min="4" max="23" step="0.25" value="19"><p class="mut" id="sunt"></p></div>
+  </section>
+  <section id="walkset" hidden><h2>Погляд</h2><div class="seg" id="eye"><button data-e="1.6">Дорослий, 1,6 м</button><button data-e="1.05">Дитина, 1,05 м</button></div></section>
+  <section><h2>У домі</h2><ul class="ls" id="rooms"></ul></section>
+  <section><h2>Надворі</h2><ul class="ls" id="outs"></ul></section>
+  <p class="mut">Під час прогулянки клікайте на двері, лампи, піч, вогнище, крісла й ліжка. Клік на підлогу або траву веде туди. Розміри й конструкції узгоджено між собою, але це концепт, а не робочий проєкт.</p>
+</aside>
+</div>
+<script src="../lib/three-0.160.1.min.js"></script>
+<script src="lm/meta.js?v=12ba730c"></script>
+<script src="core.js?v=832ea6c9"></script>
+<script src="house.js?v=289425e9"></script>
+<script src="yard.js?v=baf9426d"></script>
+<script src="textures.js?v=355acc5e"></script>
+<script src="nature.js?v=815f8a35"></script>
+<script src="app.js?v=43804db1"></script>
+</body>
+</html>
