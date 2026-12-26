@@ -34,7 +34,7 @@ function boot(){
  /* ---------- матеріали ---------- */
  const uTin={value:P(1,1,1)};
  function litMat(k,rt){const D=C.MAT[k],o={roughness:D.r,metalness:D.m||0,side:T.DoubleSide,lightMap:rt.texture,lightMapIntensity:1,clippingPlanes:[cutP]};if(D.t){const x=texOf(D.t),c=C.hex(D.c);o.map=x.t;if(D.b){o.bumpMap=x.t;o.bumpScale=D.b*3}const q=new T.Color();if(D.t==='site')q.setRGB(1,1,1);else q.setRGB(c[0]/x.avg[0],c[1]/x.avg[1],c[2]/x.avg[2]);o.color=q}else o.color=new T.Color(D.c);
-  const M=new T.MeshStandardMaterial(o);M.shadowSide=T.DoubleSide;const cap=!D.ds,out=D.o||0;
+  const M=new T.MeshStandardMaterial(o);M.shadowSide=T.DoubleSide;if(k==='stoneO'){/* цоколь лежить в одній площині з обшивкою */M.polygonOffset=true;M.polygonOffsetFactor=-1;M.polygonOffsetUnits=-6}const cap=!D.ds,out=D.o||0;
   M.onBeforeCompile=s=>{NA.bindU(s);Object.assign(s.uniforms,{uCap,uOcc,uPl,uPr,uRs,uCy});s.vertexShader='attribute vec4 cap,cb;varying vec4 vCap,vCb;varying vec3 vWp,vWn;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvCap=cap;vCb=cb;vWp=(modelMatrix*vec4(position,1.)).xyz;vWn=normalize(mat3(modelMatrix)*normal);');
    let f=GL.G_U+GL.G_IN+'uniform float uCap,uCy;uniform vec3 uOcc;uniform vec2 uRs;uniform vec4 uPl,uPr;varying vec4 vCap,vCb;varying vec3 vWp,vWn;\n'+s.fragmentShader;
    if(out)f=f.replace('#include <map_fragment>','#include <map_fragment>\n'+(out>1?GL.G_SEAS:'')+`if(uSnow>0.){float cv=covered(vWp)||inHouse(vWp)?0.:1.;float sn=uSnow*cv*smoothstep(.28,.62,vWn.y+.22*(ns(vWp.xz*2.3)-.5)+.12*(ns(vWp.xz*11.)-.5));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.86,.89,.93)*(.94+.06*ns(vWp.xz*5.)),sn);}`);
@@ -183,7 +183,7 @@ function boot(){
  function where(){if(!V)return;if(!inWalk()){$('where').textContent='';return}let r=null;const ins=F.inside(W.x,1,W.z);if(V.bare&&ins)r=roomOf(W.L?3:4);else if(ins){const q=W.L?3:F.mkZone(V.v)(W.x,1,W.z);r=roomOf(q)}else{const q=ROUT.slice().reverse().find(q=>q[1](W.x,W.z));r=q&&roomOf(q[0]==8&&Math.hypot(W.x-C.TUB[0],W.z-C.TUB[1])<2?9:q[0])}
   const t=r?r.name+(r.a?`, ${r.a} м²`:''):'Подвір’я';if($('where').textContent!==t)$('where').textContent=t;const n=r?r.n:0;if(S.room!==n){S.room=n;ui()}const z=zone();if(z!==envZ&&!envAt){envAt=.25;live=Math.max(live,.5);shBox(ins?14:25);R.shadowMap.needsUpdate=true}}
  async function setVariant(id){if(S.busy)return;S.busy=1;S.v=id;ui();if(!cache[id])say(V?'Перебудовую дім…':'Будую екоселище…');let o;try{o=await loadVariant(id)}catch(e){console.error(e);S.busy=0;say('Не вдалося завантажити варіант. Перевірте інтернет і спробуйте ще раз.');return}
-  if(V){scene.remove(V.root);V.rooms.forEach(r=>r.e.style.display='none')}V=o;scene.add(V.root);S.busy=0;NA.setLM(V);V.doors.forEach(d=>{pd(d)});
+  if(V){scene.remove(V.root);V.rooms.forEach(r=>r.e.style.display='none')}V=o;scene.add(V.root);S.busy=0;calm();NA.setLM(V);V.doors.forEach(d=>{pd(d)});
   $('rooms').innerHTML='';V.rooms.forEach(r=>{const li=document.createElement('li'),b=document.createElement('button'),s=document.createElement('span'),a=document.createElement('b');b.dataset.r=r.n;s.textContent=r.name;a.textContent=r.a?r.a+' м²':'';b.append(s,a);li.append(b);(r.o?$('outs'):$('rooms')).append(li)});const os=$('outs');while(os.children.length>V.rooms.filter(r=>r.o).length)os.firstChild.remove();if(S.room&&!roomOf(S.room))S.room=0;
   if(inWalk()){W.sit=null;const r=S.room&&roomOf(S.room);if(W.L&&!okL(V,1,W.x,W.z,.1))land(roomOf(3).from,roomOf(3).to,1);[W.x,W.z]=hitR(V.rL[W.L],W.x,W.z);W.y=C.floorY(W.x,W.z,W.L);if(S.mode==='tour')startTour()}else frameView();curtains();V.curt.forEach(c=>{c.s=c.to;crt(c)});lights();if(!S.first){S.first=1;for(const k of['sky','skyO','sun','sunO','tint'])cur[k].copy(tgt[k]);cur.m=tgt.m.slice();cur.n=tgt.n.slice();cur.f=tgt.f.slice();cur.sunI=tgt.sunI;applyLight(5);applyLight(5)}applyLight(.5);applyLight(.5);apply();say('')}
  const pd=d=>{if(d.slide)d.g.position.x=d.slide*d.a;else d.g.rotation.y=d.a-d.open};
@@ -233,27 +233,44 @@ function boot(){
  function place(e,v,ok){if(!ok){e.style.display='none';return}v3.copy(v).project(cam);if(v3.z>1){e.style.display='none';return}e.style.display='';e.style.transform=`translate(${((v3.x+1)*c.clientWidth/2).toFixed(1)}px,${((1-v3.y)*c.clientHeight/2).toFixed(1)}px) translate(-50%,-50%)`}
  function size(){const b=$('stage').getBoundingClientRect();if(!b.width||!b.height)return;R.setSize(b.width,b.height,false);cam.aspect=b.width/b.height;dirty=true}
  const ro=new ResizeObserver(()=>{const a=cam.aspect;size();if(Math.abs(a-cam.aspect)>.15&&!inWalk()&&V)frameView()});ro.observe($('stage'));
- let last=0,av=16,adj=0;
+ let last=0;
+ /* Чіткість. Камера стоїть: повна роздільність екрана, а трава й вода рухаються 30 разів на секунду.
+    Камера рухається: стільки точок, скільки встигає відеокарта, але не менше, ніж точок на самій сторінці. */
+ const prMin=Math.min(prMax,touch?.85:1),pc={go:prMax,mv:0,av:16,n:0,lim:30,was:null,hold:0,cost:16,drew:0,at:0,mir:0,act:0};
+ const setPr=v=>{if(Math.abs(v-pr)<.01)return;pr=v;R.setPixelRatio(pr);dirty=true};
+ const calm=()=>{pc.av=16;pc.n=0;pc.was=null;pc.hold=Math.max(pc.hold,last+1500)};
+ function pace(ms){if(S.pause||document.hidden||ms>1500){pc.n=0;return}
+  if(pc.drew){pc.cost+=(ms-pc.cost)*.15;pc.drew=0}
+  if(last-pc.mv>120||live>0||last<pc.hold)return;
+  pc.av+=(ms-pc.av)*.08;if(++pc.n<45)return;
+  if(pc.was&&pc.av>pc.was.av*.88){/* менша роздільність не допомогла: частоту обмежує система, повертаємо чіткість */pc.go=pc.was.go;pc.lim=Math.min(70,pc.was.av*1.25);pc.was=null;pc.n=0;return}
+  pc.was=null;
+  if(pc.av>pc.lim&&pc.go>prMin+.01){pc.was={av:pc.av,go:pc.go};pc.go=Math.max(prMin,pc.go*.8);pc.n=0;pc.up=last+15e3}
+  else if(pc.av<pc.lim*.65&&pc.go<prMax&&last>(pc.up||0)){pc.go=Math.min(prMax,pc.go*1.15);pc.n=0}}
  function tick(t){requestAnimationFrame(tick);if(S.pause)return;frame(t)}
  function frame(t){const rt=(t-last)/1000||0,dt=Math.min(.12,rt);last=t;if(!V||S.busy)return;const w=inWalk();if(!still){U.uT.value+=Math.min(rt,.1);dirty=true}
-  /* якщо пристрій не встигає, зменшуємо роздільність */if(rt<.5&&!document.hidden&&!S.pause){av+=(rt*1000-av)*.06;adj+=rt;if(adj>1.6){if(av>30&&pr>.65){pr=Math.max(.6,pr*.84);R.setPixelRatio(pr);size();adj=0}else if(av<13&&pr<prMax){pr=Math.min(prMax,pr*1.1);R.setPixelRatio(pr);size();adj=-2}}}
+  pace(rt*1000);
   if(S.mode==='tour'&&tour&&!fly){tourStep(dt);where()}
   if(S.mode==='walk'){const f=(keys.f||0)-(keys.b||0),s=(keys.sr||0)-(keys.sl||0),r=(keys.l||0)-(keys.r||0);if(r){W.yaw+=r*1.7*dt;dirty=true}if((f||s)&&!W.sit){const k=(F.inside(W.x,1,W.z)?1.9:2.8)*(keys.run?1.8:1)*dt,a=Math.sin(W.yaw),b=Math.cos(W.yaw);step((-a*f+b*s)*k,(-b*f-a*s)*k)}
    if(go){const q=go.p[Math.min(go.k,go.p.length-1)],dx=q[0]-W.x,dz=q[1]-W.z;if(go.p.length>2&&Math.hypot(dx,dz)>.05){const y=Math.atan2(-dx,-dz);let d=Math.abs(((y-W.yaw+PI)%(2*PI)+2*PI)%(2*PI)-PI);if(d>.5)W.yaw=turn(W.yaw,y,1-Math.exp(-dt*3))}go.k=follow(go.p,go.k,(still?14:F.inside(W.x,1,W.z)?2.6:4)*dt);openNear();if(go.k>=go.p.length)go=null;where();dirty=true}}
   else if(!w&&(keys.l||keys.r||keys.f||keys.b)){O.t+=((keys.r||0)-(keys.l||0))*1.4*dt;O.p=cl(.012,1.5,O.p+((keys.b||0)-(keys.f||0))*1.1*dt);dirty=true}
   if(w){const ty=C.floorY(W.x,W.z,W.L);W.y+=(ty-W.y)*(still?1:1-Math.exp(-dt*13))}
   let mv=false;V.doors.forEach(d=>{if(Math.abs(d.to-d.a)>.002){d.a+=(d.to-d.a)*(still?1:1-Math.exp(-rt*5));pd(d);mv=true}});V.curt.forEach(q=>{if(Math.abs(q.to-q.s)>.01){q.s+=(q.to-q.s)*(still?1:1-Math.exp(-rt*4.5));crt(q);mv=true}});if(mv){R.shadowMap.needsUpdate=true;dirty=true}
-  if(live>0){live-=rt;dirty=true}if(!dirty&&!fly)return;dirty=false;
-  const p=pose();if(fly){fly.t+=Math.min(.3,rt)/1.1;const k=Math.min(1,fly.t),e=k<.5?4*k*k*k:1-(-2*k+2)**3/2;cam.position.lerpVectors(fly.p,p.p,e);cam.quaternion.slerpQuaternions(fly.q,p.q,e);cam.fov=fly.f+(p.f-fly.f)*e;if(k===1)fly=null;dirty=true}else{cam.position.copy(p.p);cam.quaternion.copy(p.q);cam.fov=p.f}cam.near=w&&!fly?.05:w?.2:.8;cam.updateProjectionMatrix();cam.updateMatrixWorld();U.uTgt.value.set(O.x,O.y,O.z);
+  if(live>0){live-=rt;dirty=true}if(!dirty&&!fly)return;
+  const p=pose();if(fly){fly.t+=Math.min(.3,rt)/1.1;const k=Math.min(1,fly.t),e=k<.5?4*k*k*k:1-(-2*k+2)**3/2;cam.position.lerpVectors(fly.p,p.p,e);cam.quaternion.slerpQuaternions(fly.q,p.q,e);cam.fov=fly.f+(p.f-fly.f)*e;if(k===1)fly=null;dirty=true}else{cam.position.copy(p.p);cam.quaternion.copy(p.q);cam.fov=p.f} 
+  /* камера зрушила чи стоїть */{const q=cam.quaternion,a=pc.p||(pc.p=[]),b=[cam.position.x,cam.position.y,cam.position.z,q.x,q.y,q.z,q.w,cam.fov];if(b.some((v,i)=>Math.abs(v-(a[i]===undefined?1e9:a[i]))>2e-5))pc.mv=t;pc.p=b;
+   const mvg=t-pc.mv<200;if(!S.pause){setPr(mvg?pc.go:prMax);const gap=mvg||live>0||mv?0:(pc.cost<40?33:Math.min(250,pc.cost*1.6))*(document.hasFocus()&&t-pc.act<3e4?1:2);if(t-pc.at<gap-5)return}pc.mvg=mvg||live>0||S.pause;pc.at=t;pc.drew=1;dirty=false}
+  cam.near=w&&!fly?.05:w?.2:.8;cam.updateProjectionMatrix();cam.updateMatrixWorld();U.uTgt.value.set(O.x,O.y,O.z);
   settle-=rt;applyLight(Math.min(.3,rt||.016));NA.sky.position.copy(cam.position);
   V.fires.forEach(m=>{m.rotation.y=Math.atan2(cam.position.x-m.position.x,cam.position.z-m.position.z);if(m.userData.f.id==='stove')m.rotation.y=-PI/2+cl(-.5,.5,((m.rotation.y+PI/2+PI)%(2*PI)+2*PI)%(2*PI)-PI)});
   const ps=R.domElement.height/(2*Math.tan(cam.fov*rad/2));for(const q of[NA.smoke,NA.steam,NA.spark,NA.fly,NA.snow])q.material.uniforms.px.value=ps;
   if(envAt>0){envAt-=rt||.05;live=Math.max(live,.1);if(envAt<=0){envAt=0;captureEnv()}}
   const HB=new T.Box3(P(0,0,0),P(15,4.6,6.8)),o=cam.position;V.rooms.forEach(r=>{let ok=S.labels&&!w&&(r.o?S.lvl===2:S.lvl===(r.l?1:0));if(ok&&r.o&&S.mode==='orbit'){const d=r.vv.clone().sub(o),l=d.length();ray.set(o,d.normalize());const q=ray.ray.intersectBox(HB,v3);if(q&&q.distanceTo(o)<l)ok=false}place(r.e,r.vv,ok)});
   {const d=P(0,0,-1).applyQuaternion(cam.quaternion),u=P(0,1,0).applyQuaternion(cam.quaternion),f=Math.hypot(d.x,d.z)>.2?d:u,a=Math.atan2(-f.x,-f.z)/rad;$('needle').setAttribute('transform',`rotate(${a.toFixed(1)})`);$('nt').setAttribute('transform',`rotate(${(-a).toFixed(1)} 0 -15)`)}
-  renderMirror(w);
+  if(pc.mvg||t-pc.mir>240){renderMirror(w);pc.mir=t}NA.lod(cam.position);
   if(!w&&S.lvl<2){const n=P(0,1,0).transformDirection(cam.matrixWorldInverse),e=cam.projectionMatrix.elements;uPl.value.set(n.x,n.y,n.z,cutP.constant-cam.position.y);uPr.value.set(e[0],e[5],e[10],e[14]);R.getDrawingBufferSize(uRs.value);uCy.value=cutP.constant}else uCy.value=1e5;
   R.render(scene,cam)}
+ for(const e of['pointerdown','pointermove','wheel','keydown'])addEventListener(e,()=>{pc.act=performance.now()},{passive:true,capture:true});
  size();NA.season(S.season);preset(S.preset);setVariant(S.v).then(()=>requestAnimationFrame(tick));
 }
 if(!T)say('Не вдалося завантажити 3D-бібліотеку. Перевірте інтернет і оновіть сторінку.');else setTimeout(boot,20);
